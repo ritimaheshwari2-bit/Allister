@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaMind AI — School Project Chatbot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat navigation and settings">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">AI</div>
+          <div>
+            <h1 class="brand-name">NovaMind AI</h1>
+            <p class="brand-sub">School Chatbot Project</p>
+          </div>
+        </div>
+        <button id="newChatBtn" class="btn btn-primary btn-full" type="button">
+          + New Chat
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <label class="sidebar-label" for="personaSelect">Assistant Mode</label>
+        <select id="personaSelect" class="select-input">
+          <option value="general">General Assistant</option>
+          <option value="tutor">School Study Tutor</option>
+          <option value="coder">Coding &amp; Debug Helper</option>
+          <option value="writer">Writing &amp; Essay Coach</option>
+          <option value="custom">Custom Instructions</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section sidebar-chats">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">Chat History</span>
+          <button id="clearAllBtn" class="text-btn" type="button" title="Delete all chats">
+            Clear all
+          </button>
+        </div>
+        <ul id="chatList" class="chat-list" role="list"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openSettingsBtn" class="btn btn-secondary btn-full" type="button">
+          API Key &amp; Settings
+        </button>
+        <div class="footer-actions">
+          <button id="exportChatBtn" class="btn btn-ghost" type="button" title="Download chat as Markdown">
+            Export .md
+          </button>
+          <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Toggle Light/Dark Theme">
+            Light Mode
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            &#9776;
+          </button>
+          <div class="topbar-title-group">
+            <h2 id="activeChatTitle" class="topbar-title">New Conversation</h2>
+            <div class="status-pills">
+              <span id="modeBadge" class="pill pill-demo">Demo Mode</span>
+              <span id="modelBadge" class="pill pill-muted">gemini-2.5-flash</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="quickSettingsBtn" class="btn btn-secondary btn-sm" type="button">
+            Setup API Key
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Feed -->
+      <section id="messagesContainer" class="messages-container" aria-live="polite">
+        <div id="welcomeView" class="welcome-view">
+          <div class="welcome-badge">Powered by Google Gemini API</div>
+          <h2>Hi! What would you like to explore today?</h2>
+          <p class="welcome-desc">
+            Ask any question, upload an image or text note, or switch Assistant Modes in the sidebar.
+            Currently running in <strong id="welcomeModeText">Built-in Demo Mode</strong> — add your free
+            Gemini API key in Settings for live AI answers.
+          </p>
+
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Explain how photosynthesis works in simple steps for a high school presentation.">
+              <strong>Science Explainer</strong>
+              <span>Explain photosynthesis in simple steps</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Quiz me with 3 short math algebra practice questions and wait for my answers.">
+              <strong>Study Quiz</strong>
+              <span>Give me 3 interactive algebra questions</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Explain what an API is using a real-life restaurant analogy, plus a short JavaScript fetch example.">
+              <strong>Coding Helper</strong>
+              <span>Explain APIs with an analogy + code</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Help me outline a 5-paragraph essay on the benefits and risks of AI in education.">
+              <strong>Essay Outline</strong>
+              <span>Outline an essay on AI in education</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="messageList" class="message-list"></div>
+      </section>
+
+      <!-- Input Composer -->
+      <footer class="composer-wrap">
+        <div id="attachmentPreview" class="attachment-preview hidden"></div>
+
+        <form id="chatForm" class="composer-box">
+          <label class="icon-btn attach-btn" for="fileInput" title="Attach image or text file">
+            &#128206;
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/*,.txt,.md,.csv,.json,.py,.js,.html,.css"
+              hidden
+            />
+          </label>
+
+          <textarea
+            id="promptInput"
+            class="prompt-input"
+            rows="1"
+            placeholder="Message NovaMind AI... (Enter to send, Shift+Enter for new line)"
+            maxlength="8000"
+          ></textarea>
+
+          <button id="stopBtn" class="btn btn-danger btn-sm hidden" type="button">
+            Stop
+          </button>
+          <button id="sendBtn" class="btn btn-primary btn-send" type="submit">
+            Send
+          </button>
+        </form>
+
+        <p class="composer-hint">
+          Your API key and chats stay locally in your browser. Press <code>Shift + Enter</code> for a new line.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">API Key &amp; Chatbot Settings</h3>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>How to get a free Gemini API key:</strong>
+          <ol>
+            <li>Visit <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> and sign in with a Google account.</li>
+            <li>Click <strong>Create API key</strong> and copy it.</li>
+            <li>Paste it below and click <strong>Test &amp; Load Models</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="form-group">
+          <label for="apiKeyInput">Google Gemini API Key</label>
+          <div class="input-row">
+            <input
+              id="apiKeyInput"
+              type="password"
+              class="text-input"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+            />
+            <button id="toggleKeyVisBtn" class="btn btn-secondary btn-sm" type="button">Show</button>
+          </div>
+          <small class="help-text">Saved only in your browser's localStorage (never sent to any third-party server).</small>
+        </div>
+
+        <div class="form-group row-between">
+          <div>
+            <label for="demoModeToggle">Use Demo Mode (No API key needed)</label>
+            <small class="help-text">Great for testing the UI offline or during class demos.</small>
+          </div>
+          <input id="demoModeToggle" type="checkbox" class="toggle-check" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="modelSelect">Gemini Model</label>
+            <button id="testKeyBtn" class="text-btn" type="button">Test &amp; Load Models</button>
+          </div>
+          <select id="modelSelect" class="select-input">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fastest)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Reasoning)</option>
+          </select>
+          <div id="apiTestStatus" class="status-text" aria-live="polite"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="tempSlider">Creativity (Temperature): <span id="tempValue">0.7</span></label>
+          </div>
+          <input id="tempSlider" type="range" min="0" max="1.5" step="0.1" value="0.7" class="range-input" />
+          <small class="help-text">Lower = more factual &amp; focused. Higher = more creative.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="customSystemPrompt">Custom System Instructions (for "Custom" mode)</label>
+          <textarea
+            id="customSystemPrompt"
+            class="text-input textarea-sm"
+            rows="3"
+            placeholder="e.g., You are a friendly science teacher who explains concepts using fun analogies."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetKeyBtn" class="btn btn-ghost" type="button">Clear API Key</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
